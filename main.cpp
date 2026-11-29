@@ -1,6 +1,7 @@
 #include "listaCompras.h"
 #include "similaridade.h"
 #include "recomendacao.h"
+#include "CSR.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ int main(int argc, char *argv[]) {
     if (lerDados(argv[2], &lista) == 0) {
         return 1;
     }
-
 
     switch (escolha){
     case 1:

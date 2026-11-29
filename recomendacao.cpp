@@ -68,20 +68,41 @@ bool compararRank(const Ranking &a, const Ranking &b) {
     return a.rank < b.rank;
 }
 
-Ranking *ordenarRank(Ranking *rank, int tamanho, int k, int *vetorAdquiridos, int *candidatos){
-    std::sort(rank, rank + tamanho, compararRank);
-
-    int count = 0;
-    for (int i = 0; i < tamanho && count < k && rank[i].rank < 1.0; i++) {
-        if (vetorAdquiridos[rank[i].produto] == 0) {
-            count++;
-        }
+int *melhoresCandidatos(Ranking *rank, int numProdutos, int *vetorAdquiridos, int k, int *tamanho){
+    int *escolhido = (int *) malloc(numProdutos * sizeof(int));
+    for (int p = 0; p < numProdutos; p++) {
+        escolhido[p] = 0;
     }
 
-    *candidatos = count;
+    int *candidatos = (int *) malloc(k * sizeof(int));
+    int qtd = 0;
 
-    return rank;
+    for (int rodada = 0; rodada < k; rodada++) {
+        int melhor = -1;
+
+        for (int p = 0; p < numProdutos; p++) {
+            if (escolhido[p] == 1 || vetorAdquiridos[p] == 1 || rank[p].rank >= 1.0) {
+                continue;
+            }
+            if (melhor == -1 || rank[p].rank < rank[melhor].rank) {
+                melhor = p;
+            }
+        }
+
+        if (melhor == -1) {
+            break;
+        }
+
+        escolhido[melhor] = 1;
+        candidatos[qtd] = rank[melhor].produto;
+        qtd++;
+    }
+
+    free(escolhido);
+    *tamanho = qtd;
+    return candidatos;
 }
+
 
 int *recomendar(ListaCompras *lista, float **matrizSimilaridade, int indiceCliente, int k, int *tamanho){
     int numClientes = lista->codigoClientes.size();
@@ -96,19 +117,49 @@ int *recomendar(ListaCompras *lista, float **matrizSimilaridade, int indiceClien
     Ranking *rank = criarRank(numProdutos);
     atualizarRank(lista, matrizSimilaridade, indiceCliente, vetorAnalogos, numAnalogos, vetorAdquiridos, rank);
 
-    int candidatos;
-    rank = ordenarRank(rank, numProdutos, k, vetorAdquiridos, &candidatos);
-
-    int *recomendacoes = (int *) malloc(candidatos * sizeof(int));
-    for (int i = 0; i < candidatos; i++) {
-        recomendacoes[i] = rank[i].produto;
-    }
+    int *recomendacoes = escolherMelhores(rank, numProdutos, vetorAdquiridos, k, tamanho);
 
     free(vetorAnalogos);
     free(vetorAdquiridos);
     free(rank);
 
-    *tamanho = candidatos;
+    return recomendacoes;
+}
+
+
+int *recomendarCSR(const CSR& compras, const CSR& similaridade, int indiceCliente, int k, int *tamanho){
+    int numProdutos = compras.numColunas;
+
+    int *vetorAdquiridos = (int *) malloc(numProdutos * sizeof(int));
+    for (int p = 0; p < numProdutos; p++) {
+        vetorAdquiridos[p] = 0;
+    }
+    for (int q = compras.row_ptr[indiceCliente]; q < compras.row_ptr[indiceCliente + 1]; q++) {
+        vetorAdquiridos[compras.col_index[q]] = 1;
+    }
+
+    Ranking *rank = criarRank(numProdutos);
+
+    for (int idx = similaridade.row_ptr[indiceCliente]; idx < similaridade.row_ptr[indiceCliente + 1]; idx++) {
+        int analogos = similaridade.col_index[idx];
+        if (analogos == indiceCliente) {
+            continue;
+        }
+        float s = similaridade.values[idx];
+
+        for (int q = compras.row_ptr[analogos]; q < compras.row_ptr[analogos+ 1]; q++) {
+            int produto = compras.col_index[q];
+            if (vetorAdquiridos[produto] == 0) {
+                rank[produto].rank *= s;
+            }
+        }
+    }
+
+    int *recomendacoes = escolherMelhores(rank, numProdutos, vetorAdquiridos, k, tamanho);
+
+    free(vetorAdquiridos);
+    free(rank);
+
     return recomendacoes;
 }
 

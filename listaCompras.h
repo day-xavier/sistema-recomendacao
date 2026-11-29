@@ -16,6 +16,9 @@ typedef struct{
 } ListaCompras;
 
 int lerDados(char *caminho, ListaCompras *lista);
+
+int **montarMatrizCompras(const ListaCompras& lista);
+
 void printarCompras(ListaCompras *lista, char *codCliente);
 
 #endif
