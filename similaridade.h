@@ -4,10 +4,12 @@
 #include "listaCompras.h"
 #include "CSR.h"
 
+double contagemTempo(clock_t inicio);
+
 int **novaMatrizInt(int linhas, int colunas);
 float **novaMatrizFloat(int linhas, int colunas);
 
-void liberarMatrizInt(int **matriz, int linhas);
+void liberarMatrizInt(int **matriz, int linhas);    
 void liberarMatrizFloat(float **matriz, int linhas);
 
 int **transposta(int **matriz, int linhas, int colunas);
