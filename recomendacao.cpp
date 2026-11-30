@@ -70,14 +70,13 @@ bool compararRank(const Ranking &a, const Ranking &b) {
     return a.rank < b.rank;
 }
 
-int *melhoresCandidatos(Ranking *rank, int numProdutos, int *vetorAdquiridos, int k, int *tamanho){
+std::vector<int> melhoresCandidatos(Ranking *rank, int numProdutos, int *vetorAdquiridos, int k){
     int *escolhido = (int *) malloc(numProdutos * sizeof(int));
     for (int p = 0; p < numProdutos; p++) {
         escolhido[p] = 0;
     }
 
-    int *candidatos = (int *) malloc(k * sizeof(int));
-    int qtd = 0;
+    std::vector<int> candidatos;
 
     for (int rodada = 0; rodada < k; rodada++) {
         int melhor = -1;
@@ -96,17 +95,15 @@ int *melhoresCandidatos(Ranking *rank, int numProdutos, int *vetorAdquiridos, in
         }
 
         escolhido[melhor] = 1;
-        candidatos[qtd] = rank[melhor].produto;
-        qtd++;
+        candidatos.push_back(rank[melhor].produto);
     }
 
     free(escolhido);
-    *tamanho = qtd;
     return candidatos;
 }
 
 
-int *recomendar(ListaCompras *lista, float **matrizSimilaridade, int indiceCliente, int k, int *tamanho){
+std::vector<int> recomendar(ListaCompras *lista, float **matrizSimilaridade, int indiceCliente, int k){
     int numClientes = lista->codigoClientes.size();
     int numProdutos = lista->produtos.size();
 
@@ -119,7 +116,7 @@ int *recomendar(ListaCompras *lista, float **matrizSimilaridade, int indiceClien
     Ranking *rank = criarRank(numProdutos);
     atualizarRank(lista, matrizSimilaridade, indiceCliente, vetorAnalogos, numAnalogos, vetorAdquiridos, rank);
 
-    int *recomendacoes = melhoresCandidatos(rank, numProdutos, vetorAdquiridos, k, tamanho);
+    std::vector<int> recomendacoes = melhoresCandidatos(rank, numProdutos, vetorAdquiridos, k);
 
     free(vetorAnalogos);
     free(vetorAdquiridos);
@@ -129,7 +126,7 @@ int *recomendar(ListaCompras *lista, float **matrizSimilaridade, int indiceClien
 }
 
 
-int *recomendarCSR(const CSR& compras, const CSR& similaridade, int indiceCliente, int k, int *tamanho){
+std::vector<int> recomendarCSR(const CSR& compras, const CSR& similaridade, int indiceCliente, int k){
     int numProdutos = compras.numColunas;
 
     int *vetorAdquiridos = (int *) malloc(numProdutos * sizeof(int));
@@ -157,7 +154,7 @@ int *recomendarCSR(const CSR& compras, const CSR& similaridade, int indiceClient
         }
     }
 
-    int *recomendacoes = melhoresCandidatos(rank, numProdutos, vetorAdquiridos, k, tamanho);
+    std::vector<int> recomendacoes = melhoresCandidatos(rank, numProdutos, vetorAdquiridos, k);
 
     free(vetorAdquiridos);
     free(rank);
@@ -167,6 +164,18 @@ int *recomendarCSR(const CSR& compras, const CSR& similaridade, int indiceClient
 
 void printarRecomendacoes(ListaCompras *lista, int k, char *codigos[], int modo) {
     int numClientes = lista->codigoClientes.size();
+
+    switch (modo) {
+        case PADRAO:
+            cout << "=== Matriz padrao (Entrega 2) ===" << endl;
+            break;
+        case EFICIENTE:
+            cout << "=== Matriz eficiente (Entrega 4) ===" << endl;
+            break;
+        case ESPARSA:
+            cout << "=== Matriz esparsa CSR (Entrega 5) ===" << endl;
+            break;
+    }
 
     cout << "Numero de clientes: " << numClientes << endl;
     cout << "Numero de produtos: " << lista->produtos.size() << endl;
@@ -229,3 +238,4 @@ void printarRecomendacoes(ListaCompras *lista, int k, char *codigos[], int modo)
     if (matrizSimilaridade != NULL) {
         liberarMatrizFloat(matrizSimilaridade, numClientes);
     }
+}

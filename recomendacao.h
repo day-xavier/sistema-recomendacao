@@ -18,11 +18,11 @@ int *jaAdquiridos(ListaCompras *lista, int indiceCliente);
 
 Ranking *criarRank(int numProd);
 void atualizarRank(ListaCompras *lista, float **matrizSimilaridade, int indiceCliente, int *vetorAnalogos, int numAnalogos, int *vetorAdquiridos, Ranking *rank);
-int *melhoresCandidatos(Ranking *rank, int numProdutos, int *vetorAdquiridos, int k, int *tamanho);
+std::vector<int> melhoresCandidatos(Ranking *rank, int numProdutos, int *vetorAdquiridos, int k);
 
 std::vector<int> recomendar(ListaCompras *lista, float **matrizSimilaridade, int indiceCliente, int k);
 std::vector<int> recomendarCSR(const CSR& compras, const CSR& similaridade, int indiceCliente, int k);
 
-void printarRecomendacoes(ListaCompras *lista,  int k, char *codigos[]);
+void printarRecomendacoes(ListaCompras *lista,  int k, char *codigos[], int modo);
 
 #endif

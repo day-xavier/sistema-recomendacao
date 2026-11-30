@@ -3,6 +3,7 @@
 
 #include "listaCompras.h"
 #include "CSR.h"
+#include <ctime>
 
 double contagemTempo(clock_t inicio);
 
