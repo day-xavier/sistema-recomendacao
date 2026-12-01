@@ -1,5 +1,5 @@
 #include <pybind11/pybind11.h>
-#include <pybind11/stl.h>   // converte list/tuple/dict do Python <-> vector/map do C++
+#include <pybind11/stl.h>   
 
 #include "recomendacao.h"
 
