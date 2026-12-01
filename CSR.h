@@ -22,8 +22,4 @@ CSR calcularSimilaridadeCSR(const CSR& comprasCsr);
 
 int clienteMaisSimilarEsparsa(const CSR& similaridade, int clienteIndex);
 
-double memoriaDensa(int numLinhas, int numColunas);
-
-double memoriaCSR(const CSR& matriz);
-
 #endif

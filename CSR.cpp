@@ -105,14 +105,3 @@ int clienteMaisSimilarEsparsa(const CSR& similaridade, int clienteIndex) {
 
     return clienteMaisSimilarIndex;
 }
-
-double memoriaDensa(int numLinhas, int numColunas) {
-        return (double) numLinhas * numColunas * sizeof(float) +
-        (double) numLinhas * sizeof(float *);
-}
-
-double memoriaCSR(const CSR& matriz) {
-        return (double) matriz.row_ptr[matriz.numLinhas] * sizeof(float) +
-        (double) matriz.row_ptr[matriz.numLinhas] * sizeof(int) +
-        (double) (matriz.numLinhas + 1) * sizeof(int);
-}
