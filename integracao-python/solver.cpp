@@ -52,41 +52,6 @@ void printar_recomendacao(const DadosPy& dados, int k, vector<string> codigos, i
     printarRecomendacoes(&lista, k, &ponteiros[0], modo);
 }
 
-vector<vector<int>> recomendar_clientes(vector<vector<int>> compras, int numProdutos, vector<int> clientes, int k, int modo) {
-    ListaCompras lista;
-    lista.compras = compras;
-
-    lista.codigoClientes.resize(compras.size());
-    lista.produtos.resize(numProdutos);
-
-    vector<vector<int>> resultado;
-
-    if (modo == ESPARSA) {
-        CSR comprasCSR = matrizComprasCSR(lista);
-        CSR similaridade = calcularSimilaridadeCSR(comprasCSR);
-
-        for (int i = 0; i < (int) clientes.size(); i++) {
-            resultado.push_back(recomendarCSR(comprasCSR, similaridade, clientes[i], k));
-        }
-
-    } else {
-        float **matrizSimilaridade;
-        if (modo == PADRAO) {
-            matrizSimilaridade = calcularSimilaridade(lista);
-        } else {
-            matrizSimilaridade = calcularSimilaridadeEficiente(lista);
-        }
-
-        for (int i = 0; i < (int) clientes.size(); i++) {
-            resultado.push_back(recomendar(&lista, matrizSimilaridade, clientes[i], k));
-        }
-
-        liberarMatrizFloat(matrizSimilaridade, (int) lista.codigoClientes.size());
-        }
-        
-        return resultado;
-}
-
 PYBIND11_MODULE(sistema_recomendacao, modulo) {
     modulo.doc() = "Sistema de Recomendacao - integracao Python-C++";
 

@@ -22,7 +22,7 @@ std::vector<int> melhoresCandidatos(Ranking *rank, int numProdutos, int *vetorAd
 
 std::vector<int> recomendar(ListaCompras *lista, float **matrizSimilaridade, int indiceCliente, int k);
 std::vector<int> recomendarCSR(const CSR& compras, const CSR& similaridade, int indiceCliente, int k);
-
+std::vector<std::vector<int>> recomendar_clientes(std::vector<std::vector<int>> compras, int numProdutos, std::vector<int> clientes, int k, int modo);
 void printarRecomendacoes(ListaCompras *lista,  int k, char *codigos[], int modo);
 
 #endif

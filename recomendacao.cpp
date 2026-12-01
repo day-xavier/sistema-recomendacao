@@ -162,6 +162,41 @@ std::vector<int> recomendarCSR(const CSR& compras, const CSR& similaridade, int 
     return recomendacoes;
 }
 
+std::vector<std::vector<int>> recomendar_clientes(std::vector<std::vector<int>> compras, int numProdutos, std::vector<int> clientes, int k, int modo) {
+    ListaCompras lista;
+    lista.compras = compras;
+
+    lista.codigoClientes.resize(compras.size());
+    lista.produtos.resize(numProdutos);
+
+    vector<vector<int>> resultado;
+
+    if (modo == ESPARSA) {
+        CSR comprasCSR = matrizComprasCSR(lista);
+        CSR similaridade = calcularSimilaridadeCSR(comprasCSR);
+
+        for (int i = 0; i < (int) clientes.size(); i++) {
+            resultado.push_back(recomendarCSR(comprasCSR, similaridade, clientes[i], k));
+        }
+
+    } else {
+        float **matrizSimilaridade;
+        if (modo == PADRAO) {
+            matrizSimilaridade = calcularSimilaridade(lista);
+        } else {
+            matrizSimilaridade = calcularSimilaridadeEficiente(lista);
+        }
+
+        for (int i = 0; i < (int) clientes.size(); i++) {
+            resultado.push_back(recomendar(&lista, matrizSimilaridade, clientes[i], k));
+        }
+
+        liberarMatrizFloat(matrizSimilaridade, (int) lista.codigoClientes.size());
+        }
+        
+        return resultado;
+}
+
 void printarRecomendacoes(ListaCompras *lista, int k, char *codigos[], int modo) {
     int numClientes = lista->codigoClientes.size();
 
@@ -180,62 +215,31 @@ void printarRecomendacoes(ListaCompras *lista, int k, char *codigos[], int modo)
     cout << "Numero de clientes: " << numClientes << endl;
     cout << "Numero de produtos: " << lista->produtos.size() << endl;
 
-    float **matrizSimilaridade = NULL;   // usada por padrao e adaptada
-    CSR compras;                         // usadas por csr
-    CSR similaridade;
-
-    // 1) tempo de montar a similaridade (é aqui que os algoritmos diferem)
-    clock_t inicio = clock();
-    switch (modo) {
-        case PADRAO:
-            matrizSimilaridade = calcularSimilaridade(*lista);
-            break;
-        case EFICIENTE:
-            matrizSimilaridade = calcularSimilaridadeEficiente(*lista);
-            break;
-        case ESPARSA:
-            compras = matrizComprasCSR(*lista);
-            similaridade = calcularSimilaridadeCSR(compras);
-            break;
-    }
-    cout << "Tempo (similaridade): " << contagemTempo(inicio) << " s" << endl << endl;
-
-    // 2) recomendações, somando só o tempo de calcular (sem contar o de imprimir)
-    double tempoRecomendacoes = 0;
-
+    vector<int> indices;
+    vector<string> codigosValidos;
     for (int j = 0; codigos[j] != NULL; j++) {
         string codigo(codigos[j]);
-
         if (lista->indiceClientes.find(codigo) == lista->indiceClientes.end()) {
             cout << "Cliente com codigo " << codigo << " nao encontrado." << endl;
             continue;
         }
+        indices.push_back(lista->indiceClientes[codigo]);
+        codigosValidos.push_back(codigo);
+    }
 
-        int indiceCliente = lista->indiceClientes[codigo];
-        vector<int> recomendacoes;
+    clock_t inicio = clock();
+    vector<vector<int>> resultado = recomendar_clientes(lista->compras, (int) lista->produtos.size(), indices, k, modo);
+    cout << "Tempo: " << contagemTempo(inicio) << " s" << endl << endl;
 
-        clock_t inicioRec = clock();
-        if (modo == ESPARSA) {
-            recomendacoes = recomendarCSR(compras, similaridade, indiceCliente, k);
-        } else {
-            recomendacoes = recomendar(lista, matrizSimilaridade, indiceCliente, k);
+    for (int i = 0; i < (int) codigosValidos.size(); i++) {
+        cout << "Recomendacoes para o cliente " << codigosValidos[i] << ":" << endl;
+        for (int j = 0; j < (int) resultado[i].size(); j++) {
+            cout << "  " << (j + 1) << ". " << lista->produtos[resultado[i][j]] << endl;
         }
-        tempoRecomendacoes += contagemTempo(inicioRec);
-
-        cout << "Recomendacoes para o cliente " << codigo << ":" << endl;
-        for (int i = 0; i < (int) recomendacoes.size(); i++) {
-            cout << "  " << (i + 1) << ". " << lista->produtos[recomendacoes[i]] << endl;
-        }
-        if (recomendacoes.size() == 0) {
+        if (resultado[i].size() == 0) {
             cout << "  Nenhuma recomendacao disponivel." << endl;
         }
         cout << endl;
     }
-
-    cout << "Tempo (recomendacoes): " << tempoRecomendacoes << " s" << endl;
     cout << "-----------------------------------------" << endl << endl;
-
-    if (matrizSimilaridade != NULL) {
-        liberarMatrizFloat(matrizSimilaridade, numClientes);
-    }
 }
