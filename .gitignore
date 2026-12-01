@@ -1,1 +1,4 @@
 *.exe
+*.pyd
+build/
+__pycache__/
