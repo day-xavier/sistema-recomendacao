@@ -1,0 +1,67 @@
+#include <pybind11/pybind11.h>
+#include <pybind11/stl.h>   // converte list/tuple/dict do Python <-> vector/map do C++
+
+#include <vector>
+
+#include "listaCompras.h"
+#include "similaridade.h"
+#include "recomendacao.h"
+#include "CSR.h"
+
+namespace py = pybind11;
+
+typedef tuple<vector<vector<int> >, vector<string>, map<string, int>, vector<string> > DadosPy;
+
+ListaCompras monta_lista(const DadosPy& dados) {
+    ListaCompras lista;
+    lista.compras        = get<0>(dados);
+    lista.codigoClientes = get<1>(dados);
+    lista.indiceClientes = get<2>(dados);
+    lista.produtos       = get<3>(dados);
+    return lista;
+}
+
+vector<char *> monta_ponteiros(vector<string>& codigos) {
+    vector<char *> ponteiros;
+    for (int i = 0; i < (int) codigos.size(); i++) {
+        ponteiros.push_back(&codigos[i][0]);
+    }
+    ponteiros.push_back(NULL);  
+    return ponteiros;
+}
+
+void printar_similaridade(const DadosPy& dados, vector<string> codigos) {
+    ListaCompras lista = monta_lista(dados);
+    vector<char *> ponteiros = monta_ponteiros(codigos);
+    printarSimilaridade(&lista, &ponteiros[0]);
+}
+
+void printar_eficiencia(const DadosPy& dados, vector<string> codigos) {
+    ListaCompras lista = monta_lista(dados);
+    vector<char *> ponteiros = monta_ponteiros(codigos);
+    printarSimilaridadeEficiente(&lista, &ponteiros[0]);
+}
+
+void printar_recomendacao(const DadosPy& dados, int k, vector<string> codigos, int modo) {
+    ListaCompras lista = monta_lista(dados);
+    vector<char *> ponteiros = monta_ponteiros(codigos);
+    printarRecomendacoes(&lista, k, &ponteiros[0], modo);
+}
+
+
+PYBIND11_MODULE(sistema_recomendacao, modulo) {
+    modulo.doc() = "Sistema de Recomendacao - integracao Python-C++";
+
+    modulo.attr("PADRAO")    = (int) PADRAO;
+    modulo.attr("EFICIENTE") = (int) EFICIENTE;
+    modulo.attr("ESPARSA")   = (int) ESPARSA;
+
+    modulo.def("printar_similaridade", &printar_similaridade,
+        "Mostra o cliente mais similar a cada codigo (algoritmo padrao).");
+
+    modulo.def("printar_eficiencia", &printar_eficiencia,
+        "Mostra o cliente mais similar a cada codigo (algoritmo eficiente).");
+
+    modulo.def("printar_recomendacao", &printar_recomendacao,
+        "Mostra os k produtos mais bem recomendados para cada codigo de cliente.");
+}

@@ -3,7 +3,7 @@ from pybind11.setup_helpers import Pybind11Extension, build_ext
 
 ext_modules = [
     Pybind11Extension(
-        "sistema-recomendacao",
+        "sistema_recomendacao",
         ["solver.cpp", "../similaridade.cpp", "../recomendacao.cpp", "../CSR.cpp"],
         include_dirs=[".."],    
         cxx_std=17,
