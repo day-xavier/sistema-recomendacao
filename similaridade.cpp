@@ -144,6 +144,67 @@ int clienteMaisSimilar(float **matrizSimilaridade, int numClientes, int clienteI
     return clienteMaisSimilarIndex;
 }
 
+int **calculoMatrizEficiente(int **matrizA, int linhasA, int colunasA){
+    int **matrizEficaz = novaMatrizInt(linhasA, linhasA);
+
+    for (int i = 0; i < linhasA; i++) {
+        for (int j = i; j < linhasA; j++) {
+            int soma = 0;
+
+            for (int k = 0; k < colunasA; k++) {
+                soma += matrizA[i][k] * matrizA[j][k];
+            }
+
+            matrizEficaz[i][j] = soma;
+            matrizEficaz[j][i] = soma;
+        }
+    }
+
+    return matrizEficaz;
+}
+
+float **calcularSimilaridadeEficiente(const ListaCompras& lista) {
+    int numClientes = lista.codigoClientes.size();
+    int numProdutos = lista.produtos.size();
+
+    int **matrizCompras = montarMatrizCompras(lista);
+    int **matrizProduto = calculoMatrizEficiente(matrizCompras, numClientes, numProdutos);
+
+    float **matrizSimilaridade = novaMatrizFloat(numClientes, numClientes);
+
+    for (int i = 0; i < numClientes; i++) {
+        for (int j = 0; j < numClientes; j++) {
+            int intersecao = matrizProduto[i][j];
+            int totalComprasI = matrizProduto[i][i];
+
+            if (totalComprasI > 0) {
+                matrizSimilaridade[i][j] = 1 - (float) intersecao / totalComprasI;
+            } else {
+                matrizSimilaridade[i][j] = 1.0;
+            }
+        }
+    }
+
+    liberarMatrizInt(matrizCompras, numClientes);
+    liberarMatrizInt(matrizProduto, numClientes);
+
+    return matrizSimilaridade;
+}
+
+CSR calcularSimilaridadeCSR(const CSR& comprasCsr) {
+    CSR similaridade = multiplicarPorTranspostaCSR(comprasCsr);
+
+    for (int i = 0; i < similaridade.numLinhas; i++) {
+        int totalComprasI = comprasCsr.row_ptr[i + 1] - comprasCsr.row_ptr[i];
+
+        for (int idx = similaridade.row_ptr[i]; idx < similaridade.row_ptr[i + 1]; idx++) {
+            similaridade.values[idx] = 1 - similaridade.values[idx] / totalComprasI;
+        }
+    }
+
+    return similaridade;
+}
+
 void printarSimilaridade(ListaCompras *lista, char *codigos[], int modo) {
     int numClientes = lista->codigoClientes.size();
 
@@ -204,65 +265,4 @@ void printarSimilaridade(ListaCompras *lista, char *codigos[], int modo) {
     if (matrizSimilaridade != NULL) {
         liberarMatrizFloat(matrizSimilaridade, numClientes);
     }
-}
-
-int **calculoMatrizEficiente(int **matrizA, int linhasA, int colunasA){
-    int **matrizEficaz = novaMatrizInt(linhasA, linhasA);
-
-    for (int i = 0; i < linhasA; i++) {
-        for (int j = i; j < linhasA; j++) {
-            int soma = 0;
-
-            for (int k = 0; k < colunasA; k++) {
-                soma += matrizA[i][k] * matrizA[j][k];
-            }
-
-            matrizEficaz[i][j] = soma;
-            matrizEficaz[j][i] = soma;
-        }
-    }
-
-    return matrizEficaz;
-}
-
-float **calcularSimilaridadeEficiente(const ListaCompras& lista) {
-    int numClientes = lista.codigoClientes.size();
-    int numProdutos = lista.produtos.size();
-
-    int **matrizCompras = montarMatrizCompras(lista);
-    int **matrizProduto = calculoMatrizEficiente(matrizCompras, numClientes, numProdutos);
-
-    float **matrizSimilaridade = novaMatrizFloat(numClientes, numClientes);
-
-    for (int i = 0; i < numClientes; i++) {
-        for (int j = 0; j < numClientes; j++) {
-            int intersecao = matrizProduto[i][j];
-            int totalComprasI = matrizProduto[i][i];
-
-            if (totalComprasI > 0) {
-                matrizSimilaridade[i][j] = 1 - (float) intersecao / totalComprasI;
-            } else {
-                matrizSimilaridade[i][j] = 1.0;
-            }
-        }
-    }
-
-    liberarMatrizInt(matrizCompras, numClientes);
-    liberarMatrizInt(matrizProduto, numClientes);
-
-    return matrizSimilaridade;
-}
-
-CSR calcularSimilaridadeCSR(const CSR& comprasCsr) {
-    CSR similaridade = multiplicarPorTranspostaCSR(comprasCsr);
-
-    for (int i = 0; i < similaridade.numLinhas; i++) {
-        int totalComprasI = comprasCsr.row_ptr[i + 1] - comprasCsr.row_ptr[i];
-
-        for (int idx = similaridade.row_ptr[i]; idx < similaridade.row_ptr[i + 1]; idx++) {
-            similaridade.values[idx] = 1 - similaridade.values[idx] / totalComprasI;
-        }
-    }
-
-    return similaridade;
 }
