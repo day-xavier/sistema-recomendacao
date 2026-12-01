@@ -142,7 +142,7 @@ std::vector<int> recomendarCSR(const CSR& compras, const CSR& similaridade, int 
     for (int idx = similaridade.row_ptr[indiceCliente]; idx < similaridade.row_ptr[indiceCliente + 1]; idx++) {
         int analogos = similaridade.col_index[idx];
         if (analogos == indiceCliente) {
-            continue;
+            continue;   
         }
         float s = similaridade.values[idx];
 
