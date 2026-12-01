@@ -95,7 +95,7 @@ CSR calcularSimilaridadeCSR(const CSR& comprasCsr) {
     return similaridade;
 }
 
-int clienteMaisSimilarEsparsa(const CSR& similaridade, int clienteIndex) {
+int clienteMaisSimilarCSR(const CSR& similaridade, int clienteIndex) {
     if (clienteIndex < 0 || clienteIndex >= similaridade.numLinhas) {
         return -1; 
     }

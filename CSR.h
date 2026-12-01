@@ -20,6 +20,6 @@ CSR multiplicarPorTranspostaCSR(const CSR& matriz);
 
 CSR calcularSimilaridadeCSR(const CSR& comprasCsr);
 
-int clienteMaisSimilarEsparsa(const CSR& similaridade, int clienteIndex);
+int clienteMaisSimilarCSR(const CSR& similaridade, int clienteIndex);
 
 #endif

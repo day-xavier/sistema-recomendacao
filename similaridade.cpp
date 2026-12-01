@@ -227,7 +227,7 @@ void printarSimilaridade(ListaCompras *lista, char *codigos[], int modo) {
         int maisSimilar;
         float s = 1.0;
         if (modo == ESPARSA) {
-            maisSimilar = clienteMaisSimilarEsparsa(similaridadeCSR, clienteIndex);
+            maisSimilar = clienteMaisSimilarCSR(similaridadeCSR, clienteIndex);
             for (int idx = similaridadeCSR.row_ptr[clienteIndex]; idx < similaridadeCSR.row_ptr[clienteIndex + 1]; idx++) {
                 if (similaridadeCSR.col_index[idx] == maisSimilar) {
                     s = similaridadeCSR.values[idx];
