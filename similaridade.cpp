@@ -144,31 +144,66 @@ int clienteMaisSimilar(float **matrizSimilaridade, int numClientes, int clienteI
     return clienteMaisSimilarIndex;
 }
 
-void printarSimilaridade(ListaCompras *lista, char *codigos[]){
+void printarSimilaridade(ListaCompras *lista, char *codigos[], int modo) {
+    int numClientes = lista->codigoClientes.size();
 
-    cout << "Numero de clientes: " << lista->codigoClientes.size() << endl;
+    switch (modo) {
+        case PADRAO:    cout << "=== Similaridade padrao (Entrega 2) ===" << endl; break;
+        case EFICIENTE: cout << "=== Similaridade eficiente (Entrega 4) ===" << endl; break;
+        case ESPARSA:   cout << "=== Similaridade esparsa CSR (Entrega 5) ===" << endl; break;
+    }
+    cout << "Numero de clientes: " << numClientes << endl;
     cout << "Numero de produtos: " << lista->produtos.size() << endl;
 
-    int numClientes = lista->codigoClientes.size();
+    float **matrizSimilaridade = NULL;
+    CSR similaridadeCSR;
+
     clock_t inicio = clock();
-    float **matrizSimilaridade = calcularSimilaridade(*lista);
+    if (modo == ESPARSA) {
+        CSR comprasCSR = matrizComprasCSR(*lista);
+        similaridadeCSR = calcularSimilaridadeCSR(comprasCSR);
+    } else if (modo == PADRAO) {
+        matrizSimilaridade = calcularSimilaridade(*lista);
+    } else {
+        matrizSimilaridade = calcularSimilaridadeEficiente(*lista);
+    }
     cout << "Tempo: " << contagemTempo(inicio) << " s" << endl;
 
     for (int i = 0; codigos[i] != NULL; i++) {
         string codigo(codigos[i]);
-
+        if (lista->indiceClientes.find(codigo) == lista->indiceClientes.end()) {
+            cout << "Cliente " << codigo << " nao encontrado." << endl;
+            continue;
+        }
         int clienteIndex = lista->indiceClientes[codigo];
-        int clienteMaisSimilarIndex = clienteMaisSimilar(matrizSimilaridade, numClientes, clienteIndex);
 
-        if (clienteMaisSimilarIndex != -1) {
-            cout << "Cliente mais similar ao cliente " << lista->codigoClientes[clienteIndex] << ": "
-                      << lista->codigoClientes[clienteMaisSimilarIndex] << " (S = " << matrizSimilaridade[clienteIndex][clienteMaisSimilarIndex] << ")" << endl;
+        int maisSimilar;
+        float s = 1.0;
+        if (modo == ESPARSA) {
+            maisSimilar = clienteMaisSimilarEsparsa(similaridadeCSR, clienteIndex);
+            for (int idx = similaridadeCSR.row_ptr[clienteIndex]; idx < similaridadeCSR.row_ptr[clienteIndex + 1]; idx++) {
+                if (similaridadeCSR.col_index[idx] == maisSimilar) {
+                    s = similaridadeCSR.values[idx];
+                }
+            }
         } else {
-            cout << "Cliente " << lista->codigoClientes[clienteIndex] << " nao possui clientes similares." << endl;
+            maisSimilar = clienteMaisSimilar(matrizSimilaridade, numClientes, clienteIndex);
+            if (maisSimilar != -1) {
+                s = matrizSimilaridade[clienteIndex][maisSimilar];
+            }
+        }
+
+        if (maisSimilar != -1) {
+            cout << "Cliente mais similar ao cliente " << codigo << ": "
+                 << lista->codigoClientes[maisSimilar] << " (S = " << s << ")" << endl;
+        } else {
+            cout << "Cliente " << codigo << " nao possui clientes similares." << endl;
         }
     }
 
-    liberarMatrizFloat(matrizSimilaridade, numClientes);
+    if (matrizSimilaridade != NULL) {
+        liberarMatrizFloat(matrizSimilaridade, numClientes);
+    }
 }
 
 int **calculoMatrizEficiente(int **matrizA, int linhasA, int colunasA){
@@ -216,33 +251,6 @@ float **calcularSimilaridadeEficiente(const ListaCompras& lista) {
     liberarMatrizInt(matrizProduto, numClientes);
 
     return matrizSimilaridade;
-}
-
-void printarSimilaridadeEficiente(ListaCompras *lista, char *codigos[]){
-
-    cout << "Numero de clientes: " << lista->codigoClientes.size() << endl;
-    cout << "Numero de produtos: " << lista->produtos.size() << endl;
-
-    int numClientes = lista->codigoClientes.size();
-    clock_t inicio = clock();
-    float **matrizSimilaridade = calcularSimilaridadeEficiente(*lista);
-    cout << "Tempo: " << contagemTempo(inicio) << " s" << endl;
-
-    for (int i = 0; codigos[i] != NULL; i++) {
-        string codigo(codigos[i]);
-
-        int clienteIndex = lista->indiceClientes[codigo];
-        int clienteMaisSimilarIndex = clienteMaisSimilar(matrizSimilaridade, numClientes, clienteIndex);
-
-        if (clienteMaisSimilarIndex != -1) {
-            cout << "Cliente mais similar ao cliente " << lista->codigoClientes[clienteIndex] << ": "
-                      << lista->codigoClientes[clienteMaisSimilarIndex] << " (S = " << matrizSimilaridade[clienteIndex][clienteMaisSimilarIndex] << ")" << endl;
-        } else {
-            cout << "Cliente " << lista->codigoClientes[clienteIndex] << " nao possui clientes similares." << endl;
-        }
-    }
-
-    liberarMatrizFloat(matrizSimilaridade, numClientes);
 }
 
 CSR calcularSimilaridadeCSR(const CSR& comprasCsr) {

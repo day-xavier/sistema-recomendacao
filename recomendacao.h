@@ -6,8 +6,6 @@
 #include "listaCompras.h"
 #include "CSR.h"
 
-enum Modo { PADRAO, EFICIENTE, ESPARSA };
-
 typedef struct {
     int produto; 
     float rank;

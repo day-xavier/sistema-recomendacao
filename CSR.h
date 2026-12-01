@@ -20,13 +20,10 @@ CSR multiplicarPorTranspostaCSR(const CSR& matriz);
 
 CSR calcularSimilaridadeCSR(const CSR& comprasCsr);
 
-//int clienteMaisSimilarEsparsa(const MatrizEsparsa& similaridade, int clienteIndex);
+int clienteMaisSimilarEsparsa(const CSR& similaridade, int clienteIndex);
 
 double memoriaDensa(int numLinhas, int numColunas);
 
 double memoriaCSR(const CSR& matriz);
-
-//void printarComparacaoEsparsa(ListaCompras *lista, char *codigos[]);
-
 
 #endif

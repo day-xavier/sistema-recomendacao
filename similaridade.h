@@ -5,6 +5,8 @@
 #include "CSR.h"
 #include <ctime>
 
+enum Modo { PADRAO, EFICIENTE, ESPARSA };
+
 double contagemTempo(clock_t inicio);
 
 int **novaMatrizInt(int linhas, int colunas);
@@ -20,13 +22,11 @@ float **calcularSimilaridade(const ListaCompras& lista);
 
 int clienteMaisSimilar(float **matrizSimilaridade, int numClientes, int clienteIndex);
 
-void printarSimilaridade(ListaCompras *lista, char *codigos[]);
+void printarSimilaridade(ListaCompras *lista, char *codigos[], int modo);
 
 int **calculoMatrizEficiente(int **matrizA, int linhasA, int colunasA, int colunasB);
 float **calcularSimilaridadeEficiente(const ListaCompras& lista);
-void printarSimilaridadeEficiente(ListaCompras *lista, char *codigos[]);
 
 CSR calcularSimilaridadeCSR(const CSR& comprasCsr);
-
 
 #endif
