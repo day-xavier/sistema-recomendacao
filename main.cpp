@@ -13,7 +13,7 @@ int main(int argc, char *argv[]) {
         printf("  %s 1 <arquivo.csv> <cliente1> [cliente2 ...]      (compras)\n", argv[0]);
         printf("  %s 2 <arquivo.csv> <cliente1> [cliente2 ...]      (similaridade padrao)\n", argv[0]);
         printf("  %s 3 <arquivo.csv> <cliente1> [cliente2 ...]      (similaridade eficiente)\n", argv[0]);
-        printf("  %s 4 <arquivo.csv> <k> <cliente1> [cliente2 ...]  (recomendacoes)\n", argv[0]);
+        printf("  %s 4 <arquivo.csv> <k> <algoritmo 0|1|2> <cliente1> [cliente2 ...]  (recomendacoes: 0 padrao, 1 eficiente, 2 CSR)\n", argv[0]);
         return 1;
     }
 
@@ -40,10 +40,21 @@ int main(int argc, char *argv[]) {
         break;
 
     case 4:
-    printarRecomendacoes(&lista, atoi(argv[3]), &argv[4], PADRAO);
-    printarRecomendacoes(&lista, atoi(argv[3]), &argv[4], EFICIENTE);
-    printarRecomendacoes(&lista, atoi(argv[3]), &argv[4], ESPARSA);
-        break;
+    if (argc < 6) {
+        printf("Uso:\n");
+        printf("  %s 4 <arquivo.csv> <k> <algoritmo 0|1|2> <cliente1> [cliente2 ...]  (recomendacoes: 0 padrao, 1 eficiente, 2 CSR)\n", argv[0]);
+
+        return 1;
+    } 
+
+    int modo = atoi(argv[4]);
+    if (modo < 0 || modo > 2) {
+        printf("Modo invalido. Escolha 0, 1 ou 2.\n");
+        return 1;
+    }
+
+    printarRecomendacoes(&lista, atoi(argv[3]), &argv[5], modo);
+    break;
     }
 
     return 0;
