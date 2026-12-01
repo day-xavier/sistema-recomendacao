@@ -81,7 +81,20 @@ CSR multiplicarPorTranspostaCSR(const CSR& matriz) {
     return resultado;
 }
 
-//tem q ve isso aki, foi a pergunta q luciano nao tankou
+CSR calcularSimilaridadeCSR(const CSR& comprasCsr) {
+    CSR similaridade = multiplicarPorTranspostaCSR(comprasCsr);
+
+    for (int i = 0; i < similaridade.numLinhas; i++) {
+        int totalComprasI = comprasCsr.row_ptr[i + 1] - comprasCsr.row_ptr[i];
+
+        for (int idx = similaridade.row_ptr[i]; idx < similaridade.row_ptr[i + 1]; idx++) {
+            similaridade.values[idx] = 1 - similaridade.values[idx] / totalComprasI;
+        }
+    }
+
+    return similaridade;
+}
+
 int clienteMaisSimilarEsparsa(const CSR& similaridade, int clienteIndex) {
     if (clienteIndex < 0 || clienteIndex >= similaridade.numLinhas) {
         return -1; 
