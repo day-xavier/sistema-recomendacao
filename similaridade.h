@@ -27,6 +27,4 @@ void printarSimilaridade(ListaCompras *lista, char *codigos[], int modo);
 int **calculoMatrizEficiente(int **matrizA, int linhasA, int colunasA, int colunasB);
 float **calcularSimilaridadeEficiente(const ListaCompras& lista);
 
-CSR calcularSimilaridadeCSR(const CSR& comprasCsr);
-
 #endif

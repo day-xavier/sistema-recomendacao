@@ -191,20 +191,6 @@ float **calcularSimilaridadeEficiente(const ListaCompras& lista) {
     return matrizSimilaridade;
 }
 
-CSR calcularSimilaridadeCSR(const CSR& comprasCsr) {
-    CSR similaridade = multiplicarPorTranspostaCSR(comprasCsr);
-
-    for (int i = 0; i < similaridade.numLinhas; i++) {
-        int totalComprasI = comprasCsr.row_ptr[i + 1] - comprasCsr.row_ptr[i];
-
-        for (int idx = similaridade.row_ptr[i]; idx < similaridade.row_ptr[i + 1]; idx++) {
-            similaridade.values[idx] = 1 - similaridade.values[idx] / totalComprasI;
-        }
-    }
-
-    return similaridade;
-}
-
 void printarSimilaridade(ListaCompras *lista, char *codigos[], int modo) {
     int numClientes = lista->codigoClientes.size();
 
@@ -241,7 +227,7 @@ void printarSimilaridade(ListaCompras *lista, char *codigos[], int modo) {
         int maisSimilar;
         float s = 1.0;
         if (modo == ESPARSA) {
-            maisSimilar = clienteMaisSimilarEsparsa(similaridadeCSR, clienteIndex);
+            maisSimilar = clienteMaisSimilarCSR(similaridadeCSR, clienteIndex);
             for (int idx = similaridadeCSR.row_ptr[clienteIndex]; idx < similaridadeCSR.row_ptr[clienteIndex + 1]; idx++) {
                 if (similaridadeCSR.col_index[idx] == maisSimilar) {
                     s = similaridadeCSR.values[idx];
