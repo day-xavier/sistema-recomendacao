@@ -81,7 +81,6 @@ CSR multiplicarPorTranspostaCSR(const CSR& matriz) {
     return resultado;
 }
 
-//tem q ve isso aki, foi a pergunta q luciano nao tankou
 int clienteMaisSimilarEsparsa(const CSR& similaridade, int clienteIndex) {
     if (clienteIndex < 0 || clienteIndex >= similaridade.numLinhas) {
         return -1; 
@@ -104,15 +103,4 @@ int clienteMaisSimilarEsparsa(const CSR& similaridade, int clienteIndex) {
     }
 
     return clienteMaisSimilarIndex;
-}
-
-double memoriaDensa(int numLinhas, int numColunas) {
-        return (double) numLinhas * numColunas * sizeof(float) +
-        (double) numLinhas * sizeof(float *);
-}
-
-double memoriaCSR(const CSR& matriz) {
-        return (double) matriz.row_ptr[matriz.numLinhas] * sizeof(float) +
-        (double) matriz.row_ptr[matriz.numLinhas] * sizeof(int) +
-        (double) (matriz.numLinhas + 1) * sizeof(int);
 }
